@@ -203,7 +203,7 @@ const values = [
     width: auto;
     height: auto;
     border-radius: 4px;
-    box-shadow: 0 24px 48px -20px rgba(23, 20, 27, 0.38);
+    box-shadow: var(--shadow-art);
     transition: transform 700ms var(--ease-out);
   }
   .mosaic__item:hover :global(img) {
@@ -243,7 +243,7 @@ const values = [
     gap: var(--s-5);
     align-content: start;
     padding-top: var(--s-5);
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 1px solid var(--color-on-dark-line);
   }
   .mv__text {
     font-size: clamp(1.375rem, 1.4vw + 1rem, 2rem);

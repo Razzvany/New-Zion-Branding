@@ -153,7 +153,7 @@ import { getProject } from '../data/projects';
   .svc__num {
     font-size: var(--fs-sm);
     font-weight: 600;
-    color: var(--purple-300);
+    color: var(--color-accent-text);
   }
   .svc__desc {
     font-size: var(--fs-lg);
@@ -208,9 +208,7 @@ import { getProject } from '../data/projects';
     height: auto;
     object-fit: contain;
     border-radius: 4px;
-    box-shadow:
-      0 30px 60px -24px rgba(23, 20, 27, 0.4),
-      0 6px 14px -6px rgba(23, 20, 27, 0.14);
+    box-shadow: var(--shadow-art);
     transition: transform 700ms var(--ease-out);
   }
   .svc__media:hover :global(img) {
@@ -239,7 +237,7 @@ import { getProject } from '../data/projects';
     font-weight: 700;
     letter-spacing: -0.035em;
     line-height: 1.15;
-    color: rgba(255, 255, 255, 0.35);
+    color: var(--color-on-dark-muted);
     transition: color var(--dur) var(--ease-out);
   }
   .svc__words li:first-child,
@@ -260,11 +258,11 @@ import { getProject } from '../data/projects';
   .aud__list {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 1px solid var(--color-on-dark-line);
   }
   .aud__list li {
     padding: var(--s-4) var(--s-2) var(--s-4) 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid var(--color-on-dark-line);
     font-weight: 600;
   }
 
@@ -291,7 +289,7 @@ import { getProject } from '../data/projects';
   .process__num {
     font-size: var(--fs-sm);
     font-weight: 600;
-    color: var(--purple-300);
+    color: var(--color-accent-text);
   }
   .process__title {
     font-size: var(--fs-xl);

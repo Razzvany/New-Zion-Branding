@@ -62,8 +62,9 @@ const { email, phones, whatsapp, address } = site.contact;
 
 <style>
   .footer {
-    background: var(--purple-950);
-    color: rgba(255, 255, 255, 0.72);
+    --focus: var(--color-focus-on-dark);
+    background: var(--color-surface-deep);
+    color: var(--color-on-dark-secondary);
     padding-top: clamp(4rem, 7vw, 6rem);
     font-size: var(--fs-sm);
   }
@@ -88,14 +89,14 @@ const { email, phones, whatsapp, address } = site.contact;
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--purple-300);
+    color: var(--color-brand-accent);
   }
   .footer__col ul {
     display: grid;
     gap: 0.65rem;
   }
   .footer__col a {
-    color: rgba(255, 255, 255, 0.82);
+    color: var(--color-on-dark);
     transition: color var(--dur) var(--ease-out);
   }
   .footer__col a:hover {
@@ -122,9 +123,9 @@ const { email, phones, whatsapp, address } = site.contact;
     justify-content: space-between;
     gap: var(--s-4);
     padding-block: var(--s-6);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid var(--color-on-dark-line);
     font-size: var(--fs-xs);
-    color: rgba(255, 255, 255, 0.55);
+    color: var(--color-on-dark-muted);
   }
   .footer__socials {
     display: flex;

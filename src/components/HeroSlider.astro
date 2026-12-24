@@ -231,7 +231,7 @@ const total = projects.length;
     place-items: center;
     width: 44px;
     height: 44px;
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--color-border-control);
     border-radius: 50%;
     background: var(--white);
     color: var(--ink);
@@ -288,14 +288,14 @@ const total = projects.length;
     width: 6px;
     height: 6px;
     border-radius: var(--r-pill);
-    background: var(--line-strong);
+    background: var(--color-border-control);
     transform: translate(-50%, -50%);
     transition:
       width var(--dur) var(--ease-out),
       background-color var(--dur) var(--ease-out);
   }
   .slider__dot:hover::before {
-    background: var(--purple-300);
+    background: var(--color-brand-secondary);
   }
   .slider__dot[aria-current='true'] {
     width: 30px;

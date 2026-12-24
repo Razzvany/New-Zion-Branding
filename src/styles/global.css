@@ -4,6 +4,10 @@
    ========================================================================== */
 
 :root {
+  /* ------------------------------------------------------------------
+     Colour, layer 1: palette primitives. These are the brand colours
+     as supplied; nothing outside this file should use a raw hex value.
+     ------------------------------------------------------------------ */
   /* Colour — brand */
   --purple-950: #22093f;
   --purple-900: #32105b; /* Deep purple — primary brand */
@@ -19,16 +23,64 @@
   --ink: #17141b; /* Primary text */
   --ink-2: #3b3641;
   --muted: #6f6977; /* Secondary text (AA on white) */
+  --grey-400: #857e8d; /* Muted grey, one step lighter: 3.9:1 on white, for control outlines */
   --line: rgba(23, 20, 27, 0.09);
   --line-strong: rgba(23, 20, 27, 0.16);
 
-  /* Semantic */
-  --bg: var(--white);
-  --fg: var(--ink);
-  --accent: var(--purple-700);
-  --accent-strong: var(--purple-900);
-  --surface: var(--lavender-50);
-  --focus: var(--purple-500);
+  /* Logo only: the colours of the supplied logo file. Not used in UI. */
+  --logo-plum: #66006a;
+  --logo-orchid: #cc85ea;
+
+  /* ------------------------------------------------------------------
+     Colour, layer 2: semantic roles. Components use these.
+     Contrast figures are measured against the background they sit on.
+     ------------------------------------------------------------------ */
+  --color-brand-primary: var(--purple-900); /* main buttons, dark sections */
+  --color-brand-secondary: var(--purple-700); /* links, eyebrows, hover */
+  --color-brand-accent: var(--purple-300); /* decoration and text on dark only (2.9:1 on white) */
+  --color-accent-text: var(--purple-500); /* small accent text on light: 7.4:1 */
+
+  --color-background: var(--white);
+  --color-surface: var(--lavender-50); /* tinted sections, form card */
+  --color-surface-muted: var(--lavender); /* frames, tags, hovers */
+  --color-surface-dark: var(--purple-900);
+  --color-surface-deep: var(--purple-950); /* footer */
+
+  --color-text-primary: var(--ink); /* 18.2:1 */
+  --color-text-secondary: var(--ink-2); /* 11.7:1 */
+  --color-text-muted: var(--muted); /* 5.3:1 white, 4.6:1 lavender */
+
+  --color-on-dark: var(--white); /* 15.4:1 on purple-900 */
+  --color-on-dark-secondary: rgba(255, 255, 255, 0.78); /* 9.7:1 */
+  --color-on-dark-muted: rgba(255, 255, 255, 0.62); /* 6.6:1 */
+  --color-on-dark-line: rgba(255, 255, 255, 0.16); /* hairlines, decorative */
+
+  --color-border: var(--line); /* decorative dividers */
+  --color-border-strong: var(--line-strong); /* card outlines */
+  --color-border-control: var(--grey-400); /* inputs and icon controls: 3:1+ */
+
+  --color-button-primary: var(--purple-900);
+  --color-button-primary-hover: var(--purple-700);
+  --color-button-secondary: var(--white);
+  --color-button-secondary-hover: var(--lavender);
+  --color-button-disabled: var(--purple-100);
+  --color-button-disabled-text: var(--muted);
+
+  --color-focus: var(--purple-500); /* 7.4:1 on white */
+  --color-focus-on-dark: var(--purple-300); /* 6.1:1 on purple-950 */
+  --color-success: #1f7a4a; /* 5.4:1 on lavender-50 */
+  --color-error: #b3261e; /* 6.1:1 on lavender-50 */
+
+  --shadow-art: 0 30px 60px -24px rgba(23, 20, 27, 0.4), 0 6px 14px -6px rgba(23, 20, 27, 0.14);
+  --shadow-art-hover: 0 40px 70px -24px rgba(23, 20, 27, 0.45), 0 8px 18px -6px rgba(23, 20, 27, 0.16);
+
+  /* Older short names, kept as aliases so nothing breaks */
+  --bg: var(--color-background);
+  --fg: var(--color-text-primary);
+  --accent: var(--color-brand-secondary);
+  --accent-strong: var(--color-brand-primary);
+  --surface: var(--color-surface);
+  --focus: var(--color-focus);
 
   /* Typography */
   --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system,
@@ -169,6 +221,11 @@ button {
   border-radius: 6px;
 }
 
+.section--dark,
+.on-dark {
+  --focus: var(--color-focus-on-dark);
+}
+
 .skip-link {
   position: absolute;
   left: 1rem;
@@ -214,8 +271,8 @@ button {
   background: var(--surface);
 }
 .section--dark {
-  background: var(--purple-900);
-  color: var(--white);
+  background: var(--color-surface-dark);
+  color: var(--color-on-dark);
 }
 /* Two plain white sections in a row share one gap instead of two. */
 .section:not(.section--tint):not(.section--dark) + .section:not(.section--tint):not(.section--dark) {
@@ -269,7 +326,7 @@ button {
   color: var(--muted);
 }
 .section--dark .lead {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--color-on-dark-secondary);
 }
 .muted {
   color: var(--muted);
@@ -280,7 +337,7 @@ button {
 
 /* ---------- Buttons ---------- */
 .btn {
-  --btn-bg: var(--purple-900);
+  --btn-bg: var(--color-button-primary);
   --btn-fg: var(--white);
   --btn-border: transparent;
   position: relative;
@@ -307,11 +364,25 @@ button {
     box-shadow var(--dur) var(--ease-out);
 }
 .btn:hover {
-  --btn-bg: var(--purple-700);
+  --btn-bg: var(--color-button-primary-hover);
   box-shadow: 0 10px 24px -12px rgba(72, 27, 120, 0.7);
 }
 .btn:active {
   transform: scale(0.98);
+}
+/* Disabled: muted fill plus a not-allowed cursor, so the state is not carried by colour alone */
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  --btn-bg: var(--color-button-disabled);
+  --btn-fg: var(--color-button-disabled-text);
+  --btn-border: transparent;
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+.btn:disabled .btn__icon,
+.btn[aria-disabled='true'] .btn__icon {
+  transform: none;
 }
 .btn .btn__icon {
   width: 1em;
@@ -324,8 +395,8 @@ button {
 
 .btn--ghost {
   --btn-bg: transparent;
-  --btn-fg: var(--ink);
-  --btn-border: var(--line-strong);
+  --btn-fg: var(--color-text-primary);
+  --btn-border: var(--color-border-control);
 }
 .btn--ghost:hover {
   --btn-bg: var(--lavender);
@@ -334,11 +405,11 @@ button {
   box-shadow: none;
 }
 .btn--light {
-  --btn-bg: var(--white);
-  --btn-fg: var(--purple-900);
+  --btn-bg: var(--color-button-secondary);
+  --btn-fg: var(--color-brand-primary);
 }
 .btn--light:hover {
-  --btn-bg: var(--lavender);
+  --btn-bg: var(--color-button-secondary-hover);
   box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.45);
 }
 .btn--sm {
@@ -389,21 +460,31 @@ button {
   min-height: 40px;
   padding: 0.5rem 1rem;
   border-radius: var(--r-pill);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--color-border-control);
   background: var(--white);
   font-size: var(--fs-xs);
   font-weight: 600;
-  color: var(--ink-2);
+  color: var(--color-text-secondary);
   transition: all var(--dur) var(--ease-out);
 }
 .chip:hover {
-  border-color: var(--purple-300);
+  border-color: var(--color-brand-secondary);
   color: var(--purple-900);
 }
 .chip[aria-pressed='true'] {
-  background: var(--purple-900);
-  border-color: var(--purple-900);
+  background: var(--color-brand-primary);
+  border-color: var(--color-brand-primary);
   color: var(--white);
+}
+/* A tick marks the selected filter, so selection is not shown by colour alone */
+.chip[aria-pressed='true']::before {
+  content: '';
+  width: 0.7em;
+  height: 0.38em;
+  margin-top: -0.2em;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
 }
 .tag {
   display: inline-block;
@@ -435,7 +516,7 @@ button {
   width: 100%;
   min-height: 52px;
   padding: 0.85rem 1rem;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--color-border-control);
   border-radius: var(--r-md);
   background: var(--white);
   font-size: var(--fs-base);
@@ -458,22 +539,42 @@ button {
 .input:hover,
 .select:hover,
 .textarea:hover {
-  border-color: var(--purple-300);
+  border-color: var(--color-brand-secondary);
 }
 .input:focus,
 .select:focus,
 .textarea:focus {
   outline: none;
-  border-color: var(--purple-700);
-  box-shadow: 0 0 0 4px rgba(169, 135, 216, 0.28);
+  border-color: var(--color-brand-secondary);
+  box-shadow: 0 0 0 1px var(--color-brand-secondary), 0 0 0 5px rgba(169, 135, 216, 0.3);
 }
 .input[aria-invalid='true'],
 .textarea[aria-invalid='true'] {
-  border-color: #b3261e;
+  border-color: var(--color-error);
+  box-shadow: inset 0 0 0 1px var(--color-error);
 }
+/* Error text always carries a written message; the icon adds a non-colour cue */
 .field-error {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
   font-size: var(--fs-xs);
-  color: #b3261e;
+  font-weight: 600;
+  color: var(--color-error);
+}
+.field-error::before {
+  content: '!';
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
+  background: var(--color-error);
+  color: var(--white);
+  font-size: 0.8em;
+  font-weight: 800;
+  line-height: 1;
 }
 
 /* ---------- Media frame (artwork presented like a mounted print) ---------- */
