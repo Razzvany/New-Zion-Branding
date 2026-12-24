@@ -19,6 +19,12 @@ SITE_URL=https://www.your-domain.com npm run build
 
 `dist/` can be hosted on any static host (Netlify, Vercel, Cloudflare Pages, cPanel, etc.).
 
+### Vercel
+
+The repo includes `vercel.json` (build settings, trailing-slash URLs, long-term caching for `/_astro/` assets).
+Import the GitHub repo at vercel.com/new and add the environment variable `SITE_URL` set to the site's live
+address (e.g. `https://new-zion-branding.vercel.app`). Every push to `main` then redeploys automatically.
+
 ## Before launch — fill these in
 
 Address and phone numbers come from New Zion's own DTF advert. Email, WhatsApp, social accounts and the domain
