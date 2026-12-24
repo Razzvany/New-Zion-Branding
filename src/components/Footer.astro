@@ -1,0 +1,150 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site, nav, telHref } from '../data/site';
+import { services } from '../data/services';
+
+const year = new Date().getFullYear();
+const { email, phones, whatsapp, address } = site.contact;
+---
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a href="/" aria-label="New Zion Branding & Publishing — home"><Logo variant="light" full /></a>
+        <p class="footer__desc">
+          A creative branding and publishing company turning ideas into impactful visual identities and branded
+          experiences, from design to finished print.
+        </p>
+      </div>
+
+      <nav class="footer__col" aria-label="Footer">
+        <h2 class="footer__heading">Company</h2>
+        <ul>
+          <li><a href="/">Home</a></li>
+          {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="footer__col">
+        <h2 class="footer__heading">Services</h2>
+        <ul>
+          {services.map((s) => <li><a href={`/services/#${s.id}`}>{s.title}</a></li>)}
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h2 class="footer__heading">Get in touch</h2>
+        <ul>
+          {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
+          {phones.map((p) => <li><a href={telHref(p)}>{p}</a></li>)}
+          {whatsapp && <li><a href={`https://wa.me/${whatsapp}`} rel="noopener" target="_blank">WhatsApp</a></li>}
+          {address && <li class="footer__plain">{address}</li>}
+          <li>
+            <a href="/contact/" class="footer__enquire">Send an enquiry <Icon name="arrow-up-right" /></a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p>© {year} {site.name}. All rights reserved.</p>
+      {site.socials.length > 0 && (
+        <ul class="footer__socials" aria-label="Social media">
+          {site.socials.map((s) => (
+            <li><a href={s.href} rel="noopener me" target="_blank">{s.label}</a></li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--purple-950);
+    color: rgba(255, 255, 255, 0.72);
+    padding-top: clamp(4rem, 7vw, 6rem);
+    font-size: var(--fs-sm);
+  }
+  .footer__top {
+    display: grid;
+    grid-template-columns: 1.6fr repeat(3, 1fr);
+    gap: var(--s-7) var(--s-6);
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+  .footer__brand a {
+    display: inline-flex;
+    border-radius: var(--r-sm);
+  }
+  .footer__desc {
+    max-width: 34ch;
+    margin-top: var(--s-5);
+    line-height: 1.65;
+  }
+  .footer__heading {
+    margin-bottom: var(--s-4);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--purple-300);
+  }
+  .footer__col ul {
+    display: grid;
+    gap: 0.65rem;
+  }
+  .footer__col a {
+    color: rgba(255, 255, 255, 0.82);
+    transition: color var(--dur) var(--ease-out);
+  }
+  .footer__col a:hover {
+    color: var(--white);
+  }
+  .footer__enquire {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    color: var(--white) !important;
+  }
+  .footer__enquire svg {
+    width: 1em;
+    height: 1em;
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .footer__enquire:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-block: var(--s-6);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: var(--fs-xs);
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .footer__socials {
+    display: flex;
+    gap: var(--s-5);
+  }
+  .footer__socials a:hover {
+    color: var(--white);
+  }
+
+  @media (max-width: 960px) {
+    .footer__top {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 520px) {
+    .footer__top {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

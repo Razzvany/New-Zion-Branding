@@ -1,0 +1,231 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import { projects, categories, type CategoryId } from '../../data/projects';
+
+// Editorial rhythm: column span + frame aspect per position.
+const layout = [
+  { span: 'full', aspect: '21 / 9' },
+  { span: 'wide', aspect: '1 / 1' },
+  { span: 'narrow', aspect: '4 / 5' },
+  { span: 'narrow', aspect: '4 / 5' },
+  { span: 'wide', aspect: '1 / 1' },
+  { span: 'third', aspect: '4 / 5' },
+  { span: 'third', aspect: '4 / 5' },
+  { span: 'third', aspect: '4 / 5' },
+  { span: 'half', aspect: '1 / 1' },
+  { span: 'half', aspect: '1 / 1' },
+  { span: 'wide', aspect: '1 / 1' },
+  { span: 'narrow', aspect: '4 / 5' },
+];
+
+const usedCategories = (Object.keys(categories) as CategoryId[]).filter((c) =>
+  projects.some((p) => p.categories.includes(c)),
+);
+const counts = Object.fromEntries(
+  usedCategories.map((c) => [c, projects.filter((p) => p.categories.includes(c)).length]),
+);
+---
+<Base
+  title="Our work"
+  description="Selected branding, print, large-format, social media and invitation projects by New Zion Branding & Publishing."
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Our work</p>
+      <h1 class="display page-hero__title">Work that people stop for.</h1>
+      <p class="lead page-hero__lead">
+        Brand campaigns, flex banners, flyers, event graphics, custom merchandise and DTF prints, made for businesses,
+        churches, brands and celebrations.
+      </p>
+    </div>
+  </section>
+
+  <section class="section work" aria-label="Projects">
+    <div class="container">
+      <div class="filters" role="group" aria-label="Filter projects by category" data-filters>
+        <button type="button" class="chip" aria-pressed="true" data-filter="all">
+          All <span class="filters__count">{projects.length}</span>
+        </button>
+        {usedCategories.map((c) => (
+          <button type="button" class="chip" aria-pressed="false" data-filter={c}>
+            {categories[c]} <span class="filters__count">{counts[c]}</span>
+          </button>
+        ))}
+      </div>
+      <p class="sr-only" aria-live="polite" data-filter-status></p>
+
+      <div class="grid" data-grid>
+        {projects.map((p, i) => {
+          const l = layout[i % layout.length];
+          return (
+            <ProjectCard
+              project={p}
+              index={i}
+              aspect={l.aspect}
+              eager={i === 0}
+              headingLevel="h2"
+              class={`grid__item grid__item--${l.span}`}
+              sizes={
+                l.span === 'full'
+                  ? '(min-width: 1280px) 1240px, 100vw'
+                  : l.span === 'third'
+                    ? '(min-width: 760px) 33vw, 100vw'
+                    : '(min-width: 760px) 50vw, 100vw'
+              }
+            />
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <ContactCta title="Like what you see?" />
+</Base>
+
+<style>
+  .page-hero {
+    padding-top: clamp(3rem, 8vw, 6rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .page-hero .container {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .page-hero__title {
+    max-width: 14ch;
+  }
+  .page-hero__lead {
+    max-width: 52ch;
+  }
+
+  .work {
+    padding-top: 0;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .filters__count {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.55;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .grid :global(.grid__item--full) {
+    grid-column: 1 / -1;
+  }
+  .grid :global(.grid__item--full) {
+    grid-column: 1 / -1;
+  }
+  .grid :global(.grid__item--wide) {
+    grid-column: span 7;
+  }
+  .grid :global(.grid__item--narrow) {
+    grid-column: span 5;
+  }
+  .grid :global(.grid__item--half) {
+    grid-column: span 6;
+  }
+  .grid :global(.grid__item--third) {
+    grid-column: span 4;
+  }
+  .grid :global(.grid__item:nth-child(3)),
+  .grid :global(.grid__item:nth-child(7)),
+  .grid :global(.grid__item:nth-child(12)) {
+    margin-top: clamp(0rem, 8vw, 7rem);
+  }
+  .grid :global(.grid__item:nth-child(10)) {
+    margin-top: clamp(0rem, 6vw, 5rem);
+  }
+
+  /* Filtered state: switch to a calm, even two-column grid */
+  .grid.is-filtered :global(.card) {
+    grid-column: span 6 !important;
+    margin-top: 0 !important;
+  }
+  .grid.is-filtered :global(.card__frame) {
+    aspect-ratio: 1 / 1 !important;
+  }
+  .grid :global(.card[hidden]) {
+    display: none;
+  }
+  .grid :global(.card.is-entering) {
+    animation: card-in 600ms var(--ease-out) both;
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .grid :global(.card),
+    .grid.is-filtered :global(.card) {
+      grid-column: 1 / -1 !important;
+      margin-top: 0 !important;
+    }
+    .grid :global(.grid__item--full .card__frame) {
+      aspect-ratio: 4 / 3 !important;
+    }
+    .filters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+    .filters .chip {
+      flex: none;
+    }
+  }
+</style>
+
+<script>
+  function initFilters() {
+    const group = document.querySelector<HTMLElement>('[data-filters]');
+    const grid = document.querySelector<HTMLElement>('[data-grid]');
+    const status = document.querySelector<HTMLElement>('[data-filter-status]');
+    if (!group || !grid) return;
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const cards = [...grid.querySelectorAll<HTMLElement>('[data-categories]')];
+
+    const apply = (filter: string) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+      grid.classList.toggle('is-filtered', filter !== 'all');
+      let shown = 0;
+      cards.forEach((card) => {
+        const match = filter === 'all' || card.dataset.categories!.split(' ').includes(filter);
+        card.hidden = !match;
+        card.classList.remove('is-entering');
+        if (match) {
+          shown++;
+          card.classList.add('is-in');
+          void card.offsetWidth;
+          card.classList.add('is-entering');
+        }
+      });
+      if (status) status.textContent = `Showing ${shown} project${shown === 1 ? '' : 's'}`;
+      const url = new URL(location.href);
+      filter === 'all' ? url.searchParams.delete('category') : url.searchParams.set('category', filter);
+      history.replaceState(history.state, '', url);
+    };
+
+    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter!)));
+
+    const initial = new URL(location.href).searchParams.get('category');
+    if (initial && buttons.some((b) => b.dataset.filter === initial)) apply(initial);
+  }
+  document.addEventListener('astro:page-load', initFilters);
+</script>

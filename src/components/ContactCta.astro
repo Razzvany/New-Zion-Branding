@@ -1,0 +1,77 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  title?: string;
+  text?: string;
+}
+const {
+  title = 'Have a project in mind?',
+  text = 'Flyers, banners, branded T-shirts and caps, printing or a full brand look: tell us your vision and we’ll bring it to life.',
+} = Astro.props;
+---
+<section class="cta section" aria-labelledby="cta-title">
+  <div class="container">
+    <div class="cta__panel" data-reveal>
+      <svg class="cta__fold" viewBox="0 0 120 120" aria-hidden="true"><path d="M0 0h120v120z" /></svg>
+      <h2 id="cta-title" class="h1 cta__title">{title}</h2>
+      <p class="lead cta__text">{text}</p>
+      <div class="cta__actions">
+        <a href="/contact/" class="btn btn--light btn--lg">Start a project <Icon name="arrow-right" class="btn__icon" /></a>
+        <a href="/work/" class="cta__secondary">See our work</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta__panel {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: var(--s-5);
+    padding: clamp(3.5rem, 8vw, 7rem) clamp(1.5rem, 5vw, 4rem);
+    border-radius: var(--r-xl);
+    background: var(--purple-900);
+    color: var(--white);
+  }
+  /* Folded-corner motif from the logo */
+  .cta__fold {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: clamp(64px, 9vw, 120px);
+    fill: var(--purple-300);
+    transition: transform var(--dur-slow) var(--ease-out);
+    transform-origin: top right;
+  }
+  .cta__panel:hover .cta__fold {
+    transform: scale(1.12);
+  }
+  .cta__title {
+    max-width: 16ch;
+  }
+  .cta__text {
+    max-width: 46ch;
+    color: rgba(255, 255, 255, 0.74);
+  }
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--s-4) var(--s-6);
+    margin-top: var(--s-3);
+  }
+  .cta__secondary {
+    font-weight: 600;
+    color: var(--white);
+    padding: 0.5rem 0.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+    transition: border-color var(--dur) var(--ease-out);
+  }
+  .cta__secondary:hover {
+    border-color: var(--white);
+  }
+</style>

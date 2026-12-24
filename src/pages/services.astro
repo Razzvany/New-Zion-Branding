@@ -1,0 +1,324 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { services, process, audiences } from '../data/services';
+import { getProject } from '../data/projects';
+---
+<Base
+  title="Services"
+  description="Graphic design, T-shirt and cap branding, DTF, flex and large-format printing, merchandise mockups and publishing by New Zion Branding & Publishing."
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">What we do</p>
+      <h1 class="display page-hero__title">We bring brands and ideas to life.</h1>
+      <p class="lead page-hero__lead">
+        Design, merchandise branding, printing and publishing in one place, so your idea goes from first sketch to finished
+        product without losing anything along the way.
+      </p>
+      <nav class="jump" aria-label="Services on this page">
+        {services.map((s) => <a href={`#${s.id}`} class="chip">{s.title}</a>)}
+      </nav>
+    </div>
+  </section>
+
+  <div class="services">
+    {services.map((s, i) => {
+      const examples = s.examples.map((slug) => getProject(slug)!);
+      const lead = examples[0] as (typeof examples)[number] | undefined;
+      return (
+        <section id={s.id} class:list={['svc', { 'svc--flip': i % 2 === 1 }]} aria-labelledby={`${s.id}-title`}>
+          <div class="container svc__grid">
+            <div class="svc__text" data-reveal>
+              <span class="svc__num">{s.number}</span>
+              <h2 id={`${s.id}-title`} class="h2">{s.title}</h2>
+              <p class="svc__desc">{s.description}</p>
+              <ul class="svc__includes" aria-label="Includes">
+                {s.includes.map((item) => <li><Icon name="plus" /> {item}</li>)}
+              </ul>
+              {examples.length > 0 && (
+                <p class="svc__examples">
+                  <span class="muted">See it in our work:</span>{' '}
+                  {examples.map((p, n) => (
+                    <>
+                      <a href={`/work/${p.slug}/`} class="link-arrow">{p.title}</a>
+                      {n < examples.length - 1 && <span class="muted"> · </span>}
+                    </>
+                  ))}
+                </p>
+              )}
+              <a href={`/contact/?service=${s.id}`} class="btn btn--ghost">Enquire about this <Icon name="arrow-right" class="btn__icon" /></a>
+            </div>
+            {lead ? (
+              <a href={`/work/${lead.slug}/`} class="svc__media" style={`--tone:${lead.tone}`} data-reveal aria-label={`See ${lead.title}`}>
+                <span class="svc__art">
+                  <Picture
+                    src={lead.cover.src}
+                    alt={lead.cover.alt}
+                    formats={['avif', 'webp']}
+                    widths={[500, 800, 1200]}
+                    sizes="(min-width: 900px) 50vw, 100vw"
+                  />
+                </span>
+              </a>
+            ) : (
+              <div class="svc__media svc__media--type" data-reveal aria-hidden="true">
+                <svg class="svc__fold" viewBox="0 0 120 120"><path d="M0 0h120v120z" /></svg>
+                <ul class="svc__words">
+                  {s.includes.slice(0, 5).map((w) => <li>{w}</li>)}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+
+  <section class="section section--dark" aria-labelledby="aud-title">
+    <div class="container aud">
+      <div data-reveal>
+        <p class="eyebrow">Who we serve</p>
+        <h2 id="aud-title" class="h2 aud__title">Businesses, churches, schools, events and individuals.</h2>
+      </div>
+      <ul class="aud__list" data-reveal>
+        {audiences.map((a) => <li>{a}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="process-title">
+    <div class="container">
+      <div class="process__head" data-reveal>
+        <p class="eyebrow">How we work</p>
+        <h2 id="process-title" class="h2">From idea to finished product.</h2>
+      </div>
+      <ol class="process">
+        {process.map((step, i) => (
+          <li data-reveal style={`--reveal-delay:${i * 80}ms`}>
+            <span class="process__num">0{i + 1}</span>
+            <h3 class="process__title">{step.title}</h3>
+            <p class="muted">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <ContactCta />
+</Base>
+
+<style>
+  .page-hero {
+    padding-top: clamp(3rem, 8vw, 6rem);
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+  .page-hero .container {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .page-hero__title {
+    max-width: 15ch;
+  }
+  .page-hero__lead {
+    max-width: 52ch;
+  }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+  }
+
+  .svc {
+    padding-block: clamp(3rem, 6vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+  .svc__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(2rem, 6vw, 6rem);
+  }
+  .svc--flip .svc__text {
+    order: 2;
+  }
+  .svc__text {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+  }
+  .svc__num {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--purple-300);
+  }
+  .svc__desc {
+    font-size: var(--fs-lg);
+    color: var(--ink-2);
+    max-width: 48ch;
+  }
+  .svc__includes {
+    display: grid;
+    gap: 0.6rem;
+    width: 100%;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+  .svc__includes li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 500;
+  }
+  .svc__includes :global(svg) {
+    width: 16px;
+    height: 16px;
+    color: var(--purple-700);
+    flex: none;
+  }
+  .svc__examples {
+    font-size: var(--fs-sm);
+  }
+
+  .svc__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 5 / 4;
+    border-radius: var(--r-lg);
+    background: var(--tone);
+    overflow: hidden;
+  }
+  .svc__art {
+    position: absolute;
+    inset: clamp(1.25rem, 8%, 3.5rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .svc__art :global(picture) {
+    display: contents;
+  }
+  .svc__art :global(img) {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow:
+      0 30px 60px -24px rgba(23, 20, 27, 0.4),
+      0 6px 14px -6px rgba(23, 20, 27, 0.14);
+    transition: transform 700ms var(--ease-out);
+  }
+  .svc__media:hover :global(img) {
+    transform: translateY(-6px) scale(1.015);
+  }
+
+  .svc__media--type {
+    background: var(--purple-900);
+    color: var(--white);
+  }
+  .svc__fold {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 22%;
+    fill: var(--purple-300);
+  }
+  .svc__words {
+    position: absolute;
+    inset: auto clamp(1.5rem, 7%, 3.5rem) clamp(1.5rem, 7%, 3.5rem);
+    display: grid;
+    gap: 0.15rem;
+  }
+  .svc__words li {
+    font-size: clamp(1.35rem, 2.4vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    color: rgba(255, 255, 255, 0.35);
+    transition: color var(--dur) var(--ease-out);
+  }
+  .svc__words li:first-child,
+  .svc__media--type:hover .svc__words li {
+    color: var(--white);
+  }
+
+  .aud {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-7);
+    align-items: start;
+  }
+  .aud__title {
+    margin-top: var(--s-4);
+    max-width: 18ch;
+  }
+  .aud__list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .aud__list li {
+    padding: var(--s-4) var(--s-2) var(--s-4) 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    font-weight: 600;
+  }
+
+  .process__head {
+    display: grid;
+    gap: var(--s-4);
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .process {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s-5);
+    counter-reset: step;
+  }
+  .process li {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    padding: var(--s-6);
+    border-radius: var(--r-lg);
+    background: var(--white);
+    border: 1px solid var(--line);
+  }
+  .process__num {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--purple-300);
+  }
+  .process__title {
+    font-size: var(--fs-xl);
+  }
+
+  @media (max-width: 960px) {
+    .process {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 820px) {
+    .aud {
+      grid-template-columns: 1fr;
+    }
+    .svc__grid {
+      grid-template-columns: 1fr;
+    }
+    .svc--flip .svc__text {
+      order: 0;
+    }
+  }
+  @media (max-width: 520px) {
+    .aud__list {
+      grid-template-columns: 1fr;
+    }
+    .process {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

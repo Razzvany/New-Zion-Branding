@@ -1,0 +1,389 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { getProject, clientNames } from '../data/projects';
+import { approach, audiences } from '../data/services';
+
+/*
+ * Copy is drawn from New Zion's company profile. No founding date, team or
+ * figures were supplied, so none are stated.
+ */
+
+const mosaic = ['jude-kepari-wedding', 'sapphire-cosmetics', 'glt-sunday-service'].map((s) => getProject(s)!);
+
+const values = [
+  { title: 'Creative', text: 'Fresh ideas shaped around your vision, never a template.' },
+  { title: 'Professional', text: 'Clear communication, dependable timelines and work you can be proud to present.' },
+  { title: 'Innovative', text: 'Modern design and production methods, from DTF printing to realistic mockups.' },
+  { title: 'Reliable', text: 'What we agree is what we deliver, from first draft to final print.' },
+  { title: 'Detail-oriented', text: 'Type, colour, spacing and print setup are checked before anything leaves us.' },
+  { title: 'Quality-driven', text: 'A high standard on every job, whether it’s one flyer or a full run of branded apparel.' },
+];
+---
+<Base
+  title="About us"
+  description="New Zion Branding & Publishing is a creative branding, graphic design, printing and publishing company helping businesses, organisations, churches and individuals communicate their identity."
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">About New Zion</p>
+      <h1 class="display page-hero__title">Turning ideas into visual identities.</h1>
+      <p class="lead page-hero__lead">A creative branding and publishing company turning ideas into impactful visual identities and branded experiences.</p>
+    </div>
+  </section>
+
+  <section class="mosaic container" aria-label="Examples of our work">
+    {mosaic.map((p, i) => (
+      <a href={`/work/${p.slug}/`} class={`mosaic__item mosaic__item--${i}`} style={`--tone:${p.tone}`} aria-label={p.title} data-reveal>
+        <span class="mosaic__art">
+          <Picture src={p.cover.src} alt="" formats={['avif', 'webp']} widths={[500, 900, 1300]} sizes="(min-width: 900px) 45vw, 100vw" loading={i === 0 ? 'eager' : 'lazy'} />
+        </span>
+      </a>
+    ))}
+  </section>
+
+  <section class="section" aria-labelledby="who-title">
+    <div class="container split">
+      <h2 id="who-title" class="eyebrow">Who we are</h2>
+      <div class="prose" data-reveal>
+        <p class="prose__lead">
+          New Zion Branding &amp; Publishing is a creative branding, graphic design, printing and publishing company. We
+          help individuals, businesses, organisations, churches and brands communicate their identity through
+          professional visual design.
+        </p>
+        <p>
+          We combine creativity, design expertise, visual communication and print production to transform ideas into
+          meaningful visual experiences. From promotional materials and corporate identity to customised merchandise
+          and large-format printing, we help clients bring their brands, messages and ideas to life.
+        </p>
+        <p>
+          That makes us more than a graphic design business. We take an idea from its first design, through visual
+          presentation and mockups, all the way into physical print production.
+        </p>
+        <p>
+          Our design work is also known through <a href="/work/jaypee-graphics/" class="link-arrow">Jaypee Graphics</a>, New
+          Zion’s own designer brand.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark" aria-label="Mission and vision">
+    <div class="container mv">
+      <div class="mv__item" data-reveal>
+        <p class="eyebrow">Our goal</p>
+        <p class="mv__text">
+          To deliver creative solutions that make brands recognisable, memorable and professionally represented.
+        </p>
+      </div>
+      <div class="mv__item" data-reveal style="--reveal-delay:100ms">
+        <p class="eyebrow">Our vision</p>
+        <p class="mv__text">
+          To be the creative partner that turns every client’s vision into an identity people recognise, from the screen
+          to the street to the shirt.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section philosophy" aria-labelledby="philosophy-title">
+    <div class="container container--narrow">
+      <h2 id="philosophy-title" class="eyebrow">Our philosophy</h2>
+      <blockquote class="philosophy__quote" data-reveal>
+        <p>Branding goes beyond putting a logo on a product. It is about creating a visual identity that communicates purpose, professionalism and personality.</p>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="values-title">
+    <div class="container">
+      <div class="values__head" data-reveal>
+        <p class="eyebrow">What we value</p>
+        <h2 id="values-title" class="h2">How we show up for every client.</h2>
+      </div>
+      <ul class="values">
+        {values.map((v, i) => (
+          <li data-reveal style={`--reveal-delay:${i * 70}ms`}>
+            <span class="values__num">0{i + 1}</span>
+            <h3 class="values__title">{v.title}</h3>
+            <p class="muted">{v.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="approach-title">
+    <div class="container split">
+      <h2 id="approach-title" class="eyebrow">Our approach</h2>
+      <div class="prose" data-reveal>
+        <p class="prose__lead">
+          Every project should reflect the client’s vision while meeting a high standard of quality.
+        </p>
+        <ul class="approach">
+          {approach.map((a) => <li><Icon name="plus" /> {a}</li>)}
+        </ul>
+        <a href="/services/" class="link-arrow">Explore our services <Icon name="arrow-right" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section clients" aria-labelledby="clients-title">
+    <div class="container split">
+      <h2 id="clients-title" class="eyebrow">Who we serve</h2>
+      <div class="clients__body" data-reveal>
+        <ul class="audiences">
+          {audiences.map((a) => <li>{a}</li>)}
+        </ul>
+        <p class="clients__label">Brands we’ve designed for</p>
+        <ul class="clients__list">
+          {clientNames.map((n) => <li>{n}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <ContactCta title="Let’s make something people notice." />
+</Base>
+
+<style>
+  .page-hero {
+    padding-top: clamp(3rem, 8vw, 6rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .page-hero .container {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .page-hero__title {
+    max-width: 14ch;
+  }
+  .page-hero__lead {
+    max-width: 52ch;
+  }
+
+  .mosaic {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    grid-template-rows: auto auto;
+    gap: clamp(1rem, 2.5vw, 2rem);
+  }
+  .mosaic__item {
+    position: relative;
+    display: block;
+    border-radius: var(--r-lg);
+    background: var(--tone);
+    overflow: hidden;
+  }
+  .mosaic__item--0 {
+    grid-row: span 2;
+    aspect-ratio: 4 / 5;
+  }
+  .mosaic__item--1 {
+    aspect-ratio: 16 / 9;
+  }
+  .mosaic__item--2 {
+    aspect-ratio: 16 / 9;
+  }
+  .mosaic__art {
+    position: absolute;
+    inset: clamp(1rem, 7%, 3rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mosaic__art :global(picture) {
+    display: contents;
+  }
+  .mosaic__art :global(img) {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    border-radius: 4px;
+    box-shadow: 0 24px 48px -20px rgba(23, 20, 27, 0.38);
+    transition: transform 700ms var(--ease-out);
+  }
+  .mosaic__item:hover :global(img) {
+    transform: translateY(-6px);
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: var(--s-6);
+  }
+  .split > .eyebrow {
+    align-self: start;
+  }
+  .prose {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+    max-width: 62ch;
+    color: var(--ink-2);
+  }
+  .prose__lead {
+    font-size: var(--fs-xl);
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .mv {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2.5rem, 6vw, 6rem);
+  }
+  .mv__item {
+    display: grid;
+    gap: var(--s-5);
+    align-content: start;
+    padding-top: var(--s-5);
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .mv__text {
+    font-size: clamp(1.375rem, 1.4vw + 1rem, 2rem);
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+
+  .philosophy .container {
+    display: grid;
+    gap: var(--s-6);
+    justify-items: center;
+    text-align: center;
+  }
+  .philosophy__quote {
+    margin: 0;
+  }
+  .philosophy__quote p {
+    font-size: clamp(1.75rem, 2.8vw + 1rem, 3.5rem);
+    line-height: 1.12;
+    letter-spacing: var(--tracking-display);
+    font-weight: 700;
+  }
+  .philosophy__quote p::before {
+    content: '“';
+    color: var(--purple-300);
+  }
+  .philosophy__quote p::after {
+    content: '”';
+    color: var(--purple-300);
+  }
+
+  .values__head {
+    display: grid;
+    gap: var(--s-4);
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .values {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-6);
+  }
+  .values li {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    padding-top: var(--s-5);
+    border-top: 2px solid var(--purple-900);
+  }
+  .values__num {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--purple-700);
+  }
+  .values__title {
+    font-size: var(--fs-xl);
+  }
+
+  .clients {
+    padding-top: 0;
+  }
+  .clients__body {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .audiences {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .audiences li {
+    padding: 0.6rem 1.1rem;
+    border-radius: var(--r-pill);
+    background: var(--lavender);
+    color: var(--purple-900);
+    font-weight: 600;
+    font-size: var(--fs-sm);
+  }
+  .clients__label {
+    margin-top: var(--s-5);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .approach {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-3) var(--s-5);
+    width: 100%;
+  }
+  .approach li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .approach :global(svg) {
+    width: 16px;
+    height: 16px;
+    color: var(--purple-700);
+    flex: none;
+  }
+  .clients__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-6);
+  }
+  .clients__list li {
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  @media (max-width: 960px) {
+    .values {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 760px) {
+    .mosaic {
+      grid-template-columns: 1fr;
+    }
+    .mosaic__item--0 {
+      grid-row: auto;
+      aspect-ratio: 4 / 5;
+    }
+    .split,
+    .mv {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .approach {
+      grid-template-columns: 1fr;
+    }
+    .values {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

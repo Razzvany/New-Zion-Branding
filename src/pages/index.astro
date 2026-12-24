@@ -1,0 +1,441 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ContactCta from '../components/ContactCta.astro';
+import HeroSlider from '../components/HeroSlider.astro';
+import { projects, getProject, clientNames } from '../data/projects';
+import { services, audiences } from '../data/services';
+
+// Hero slideshow: every project's cover, in portfolio order, opening on the wedding invitation.
+const slideStart = Math.max(0, projects.findIndex((p) => p.slug === 'jude-kepari-wedding'));
+
+const featured = getProject('sapphire-cosmetics')!;
+const selected = ['carlito-chops', 'jude-kepari-wedding', 'glt-sunday-service', 'judith-cap-and-tote'].map(
+  (s) => getProject(s)!,
+);
+const serviceThumb = (slug?: string) => (slug ? getProject(slug)?.cover : undefined);
+---
+<Base>
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero__intro">
+      <p class="hero__pill"><span class="hero__dot" aria-hidden="true"></span> New Zion Branding &amp; Publishing</p>
+      <h1 id="hero-title" class="display hero__title">
+        <span class="hero__line">Your vision.</span>
+        <span class="hero__line">Our creativity.</span>
+        <span class="hero__line accent">Your brand.</span>
+      </h1>
+      <p class="lead hero__lead">
+        From creative designs and custom merchandise branding to professional printing and publishing, we turn ideas into
+        visual experiences that leave a lasting impression.
+      </p>
+      <div class="hero__actions">
+        <a href="/work/" class="btn btn--lg">Explore our work <Icon name="arrow-right" class="btn__icon" /></a>
+        <a href="/contact/" class="btn btn--ghost btn--lg">Start a project</a>
+      </div>
+    </div>
+
+    <HeroSlider projects={projects} start={slideStart} />
+  </section>
+
+  <!-- Clients -->
+  <section class="clients" aria-labelledby="clients-title">
+    <div class="container clients__inner">
+      <h2 id="clients-title" class="clients__title">Brands we’ve designed for</h2>
+      <ul class="clients__list">
+        {clientNames.map((name) => <li>{name}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Capabilities -->
+  <section class="section" aria-labelledby="cap-title">
+    <div class="container">
+      <div class="head" data-reveal>
+        <p class="eyebrow">What we do</p>
+        <h2 id="cap-title" class="h2 head__title">From first idea to finished print.</h2>
+      </div>
+      <ol class="caps">
+        {services.map((s, i) => {
+          const thumb = serviceThumb(s.examples[0]);
+          return (
+            <li data-reveal style={`--reveal-delay:${i * 60}ms`}>
+              <a href={`/services/#${s.id}`} class="caps__row">
+                <span class="caps__num">{s.number}</span>
+                <span class="caps__title">{s.title}</span>
+                <span class="caps__text">{s.short}</span>
+                <span class="caps__thumb" aria-hidden="true">
+                  {thumb ? (
+                    <Picture src={thumb.src} alt="" formats={['avif', 'webp']} widths={[240]} sizes="120px" />
+                  ) : (
+                    <span class="caps__mono">{s.number}</span>
+                  )}
+                </span>
+                <Icon name="arrow-right" class="caps__arrow" />
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Selected work -->
+  <section class="section section--tint" aria-labelledby="work-title">
+    <div class="container">
+      <div class="head head--split" data-reveal>
+        <div>
+          <p class="eyebrow">Selected work</p>
+          <h2 id="work-title" class="h2 head__title">The work speaks first.</h2>
+        </div>
+        <a href="/work/" class="link-arrow">View all {projects.length} projects <Icon name="arrow-right" /></a>
+      </div>
+
+      <div class="selected">
+        <ProjectCard project={featured} aspect="21 / 9" class="selected__feature" sizes="(min-width: 1280px) 1240px, 100vw" />
+        {selected.map((p, i) => (
+          <ProjectCard
+            project={p}
+            index={i}
+            aspect={i % 2 === 0 ? '1 / 1' : '4 / 5'}
+            class={`selected__item selected__item--${i % 2 === 0 ? 'wide' : 'narrow'}`}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Intro -->
+  <section class="section section--dark intro" aria-labelledby="intro-title">
+    <div class="container intro__grid">
+      <p class="eyebrow" data-reveal>Who we are</p>
+      <div>
+        <h2 id="intro-title" class="intro__statement" data-reveal>
+          More than graphic design. New Zion is a creative branding and production company. We take an idea from
+          the first design, through visual presentation, all the way into physical print.
+        </h2>
+        <div class="intro__foot" data-reveal>
+          <p class="lead">
+            Flyers and banners, T-shirt and cap branding, DTF and flex printing, merchandise mockups and publishing, all
+            under one roof and held to one standard of quality.
+          </p>
+          <a href="/about/" class="link-arrow">About New Zion <Icon name="arrow-right" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Who we work with -->
+  <section class="section" aria-labelledby="aud-title">
+    <div class="container aud">
+      <div class="head" data-reveal>
+        <p class="eyebrow">Who we work with</p>
+        <h2 id="aud-title" class="h2 head__title">Every vision deserves to be seen.</h2>
+      </div>
+      <ul class="aud__list" data-reveal>
+        {audiences.map((a) => <li>{a}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <ContactCta />
+</Base>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    padding-top: clamp(3rem, 8vw, 6.5rem);
+    overflow: hidden;
+  }
+  .hero__intro {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  .hero__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.95rem 0.45rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-2);
+    animation: rise 900ms var(--ease-out) both;
+  }
+  .hero__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--purple-300);
+    box-shadow: 0 0 0 4px var(--lavender);
+  }
+  .hero__line {
+    display: block;
+  }
+  .hero__title {
+    margin-top: var(--s-6);
+    animation: rise 900ms 80ms var(--ease-out) both;
+  }
+  .hero__lead {
+    max-width: 54ch;
+    margin-top: var(--s-5);
+    animation: rise 900ms 160ms var(--ease-out) both;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+    animation: rise 900ms 240ms var(--ease-out) both;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+
+  /* ---------- Clients ---------- */
+  .clients {
+    border-block: 1px solid var(--line);
+    margin-block: clamp(2rem, 5vw, 4rem) var(--section);
+  }
+  .clients__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-7);
+    padding-block: var(--s-6);
+  }
+  .clients__title {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .clients__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) clamp(1.25rem, 3vw, 2.75rem);
+  }
+  .clients__list li {
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink-2);
+  }
+
+  /* ---------- Section heads ---------- */
+  .head {
+    display: grid;
+    gap: var(--s-4);
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .head__title {
+    max-width: 20ch;
+  }
+  .head--split {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+  .head--split > div {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  /* ---------- Capabilities ---------- */
+  .caps {
+    border-top: 1px solid var(--line);
+  }
+  .caps li {
+    border-bottom: 1px solid var(--line);
+  }
+  .caps__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1.1fr) minmax(0, 1.4fr) 72px 24px;
+    align-items: center;
+    gap: var(--s-5);
+    padding: clamp(1.25rem, 2.5vw, 1.9rem) var(--s-4);
+    border-radius: var(--r-md);
+    transition: background-color var(--dur) var(--ease-out);
+  }
+  .caps__row:hover {
+    background: var(--lavender-50);
+  }
+  .caps__num {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--purple-300);
+    font-variant-numeric: tabular-nums;
+  }
+  .caps__title {
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    transition: color var(--dur) var(--ease-out);
+  }
+  .caps__row:hover .caps__title {
+    color: var(--purple-700);
+  }
+  .caps__text {
+    color: var(--muted);
+  }
+  .caps__thumb {
+    width: 72px;
+    height: 72px;
+    overflow: hidden;
+    border-radius: var(--r-sm);
+    opacity: 0;
+    transform: scale(0.85) rotate(-4deg);
+    transition:
+      opacity var(--dur) var(--ease-out),
+      transform 500ms var(--ease-out);
+  }
+  .caps__thumb :global(picture) {
+    display: contents;
+  }
+  .caps__thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .caps__mono {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: var(--purple-900);
+    color: var(--purple-300);
+    font-weight: 800;
+    font-size: 1.25rem;
+  }
+  .caps__row:hover .caps__thumb {
+    opacity: 1;
+    transform: none;
+  }
+  .caps :global(.caps__arrow) {
+    width: 22px;
+    height: 22px;
+    color: var(--muted);
+    transition:
+      transform var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+  .caps__row:hover :global(.caps__arrow) {
+    color: var(--purple-700);
+    transform: translateX(4px);
+  }
+
+  /* ---------- Selected work ---------- */
+  .selected {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .selected :global(.selected__feature) {
+    grid-column: 1 / -1;
+  }
+  .selected :global(.selected__item--wide) {
+    grid-column: span 7;
+  }
+  .selected :global(.selected__item--narrow) {
+    grid-column: span 5;
+    margin-top: clamp(0rem, 8vw, 7rem);
+  }
+  .selected :global(.selected__item:nth-of-type(4)) {
+    grid-column: 1 / span 5;
+    margin-top: 0;
+  }
+  .selected :global(.selected__item:nth-of-type(5)) {
+    grid-column: 7 / span 6;
+    margin-top: clamp(0rem, 8vw, 7rem);
+  }
+
+  /* ---------- Intro ---------- */
+  .intro__grid {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    gap: var(--s-6);
+  }
+  .intro__statement {
+    font-size: clamp(1.625rem, 2.4vw + 0.9rem, 3rem);
+    line-height: 1.18;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+  }
+  .intro__foot {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+    max-width: 52ch;
+    margin-top: var(--s-7);
+  }
+
+  /* ---------- Audiences ---------- */
+  .aud__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+  .aud__list li {
+    padding: 0.85rem 1.35rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    transition: all var(--dur) var(--ease-out);
+  }
+  .aud__list li:hover {
+    background: var(--lavender);
+    border-color: var(--purple-100);
+    color: var(--purple-900);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .caps__row {
+      grid-template-columns: 2.5rem 1fr 24px;
+      gap: 0.25rem var(--s-4);
+    }
+    .caps__text {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .caps__thumb {
+      display: none;
+    }
+    .caps :global(.caps__arrow) {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+    }
+    .intro__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 760px) {
+    .selected :global(.card) {
+      grid-column: 1 / -1 !important;
+      margin-top: 0 !important;
+    }
+    .selected :global(.selected__feature .card__frame) {
+      aspect-ratio: 4 / 3 !important;
+    }
+    .head--split {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+    .clients__inner {
+      justify-content: flex-start;
+    }
+  }
+</style>

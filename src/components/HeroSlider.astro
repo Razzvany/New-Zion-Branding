@@ -1,0 +1,498 @@
+---
+/**
+ * Hero slideshow: the active design sits large in the centre, with
+ * neighbours tapering away on each side. Advances automatically
+ * (paused on hover/focus, off for reduced motion), with buttons, dots,
+ * swipe and arrow keys. Without JavaScript it is a scrollable row.
+ */
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import { categories, type Project } from '../data/projects';
+
+interface Props {
+  projects: Project[];
+  start?: number;
+  interval?: number; // ms between slides
+}
+const { projects, start = 0, interval = 1500 } = Astro.props;
+const total = projects.length;
+---
+<div
+  class="slider"
+  role="region"
+  aria-roledescription="carousel"
+  aria-label="Our designs"
+  data-slider
+  data-start={start}
+  data-interval={interval}
+>
+  <div class="slider__stage" data-stage>
+    {projects.map((p, i) => (
+      <a
+        href={`/work/${p.slug}/`}
+        class="slider__slide"
+        draggable="false"
+        data-slide={i}
+        data-ratio={p.cover.src.width / p.cover.src.height}
+        style={`--ratio:${p.cover.src.width / p.cover.src.height}`}
+        role="group"
+        aria-roledescription="slide"
+        aria-label={`${i + 1} of ${total}: ${p.title}`}
+      >
+        <Picture
+          src={p.cover.src}
+          alt={p.cover.alt}
+          formats={['avif', 'webp']}
+          widths={[360, 600, 900, 1300]}
+          sizes="(min-width: 1000px) 40vw, 75vw"
+          loading={i === start ? 'eager' : 'lazy'}
+          fetchpriority={i === start ? 'high' : 'auto'}
+          draggable="false"
+        />
+      </a>
+    ))}
+  </div>
+
+  <div class="slider__bar container">
+    <div class="slider__caption" aria-live="off" data-caption>
+      {projects.map((p, i) => (
+        <p class="slider__info" data-info={i} hidden={i !== start}>
+          <a href={`/work/${p.slug}/`} class="slider__title">{p.title}</a>
+          <span class="slider__cat">{p.categories.map((c) => categories[c]).join(' · ')}</span>
+        </p>
+      ))}
+    </div>
+
+    <div class="slider__controls">
+      <button type="button" class="slider__btn" data-prev aria-label="Previous design">
+        <Icon name="chevron-left" />
+      </button>
+      <div class="slider__dots" role="group" aria-label="Choose a design">
+        {projects.map((p, i) => (
+          <button
+            type="button"
+            class="slider__dot"
+            data-dot={i}
+            aria-label={`Show ${p.title}`}
+            aria-current={i === start ? 'true' : undefined}
+          ></button>
+        ))}
+      </div>
+      <button type="button" class="slider__btn" data-next aria-label="Next design">
+        <Icon name="chevron-right" />
+      </button>
+      <button type="button" class="slider__btn slider__play" data-play aria-label="Pause slideshow">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="slider__icon-pause"><path d="M8 6v12M16 6v12" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="slider__icon-play"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .slider {
+    --h: clamp(260px, 30vw, 440px);
+    --gap: clamp(0.9rem, 2vw, 1.75rem);
+    margin-top: clamp(3rem, 7vw, 5.5rem);
+    animation: slider-in 1100ms 300ms var(--ease-out) both;
+  }
+  @keyframes slider-in {
+    from {
+      opacity: 0;
+      transform: translateY(48px);
+    }
+  }
+
+  /* ---------- No-JS fallback: a scrollable row ---------- */
+  .slider__stage {
+    display: flex;
+    gap: var(--gap);
+    height: calc(var(--h) + 3rem);
+    padding: 1rem var(--gutter) 2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .slider__slide {
+    flex: none;
+    height: var(--h);
+    aspect-ratio: var(--ratio);
+    max-width: 85vw;
+    scroll-snap-align: center;
+  }
+  .slider__slide :global(picture) {
+    display: contents;
+  }
+  .slider__slide :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+    box-shadow:
+      0 30px 60px -28px rgba(50, 16, 91, 0.5),
+      0 6px 14px -6px rgba(23, 20, 27, 0.18);
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+  .slider__bar {
+    display: none;
+  }
+
+  /* ---------- Enhanced slideshow ---------- */
+  :global(.js) .slider__stage {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    padding: 0;
+    height: calc(var(--h) + 3.5rem);
+    touch-action: pan-y;
+  }
+  :global(.js) .slider__slide {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--w, auto);
+    height: var(--sh, var(--h));
+    max-width: none;
+    margin: 0;
+    transform: translate(calc(-50% + var(--x, 0px)), -50%) scale(var(--s, 1));
+    opacity: var(--o, 0);
+    z-index: var(--z, 0);
+    transition:
+      transform 500ms var(--ease-out),
+      opacity 400ms var(--ease-out);
+    will-change: transform;
+    cursor: pointer;
+  }
+  :global(.js) .slider__slide[data-active] {
+    cursor: zoom-in;
+  }
+  :global(.js) .slider__slide[data-active] :global(img) {
+    box-shadow:
+      0 40px 80px -30px rgba(50, 16, 91, 0.6),
+      0 10px 20px -8px rgba(23, 20, 27, 0.2);
+  }
+  :global(.js) .slider__slide:not([data-active]):hover {
+    --o: 1 !important;
+  }
+  :global(.js) .slider__slide[aria-hidden='true'] {
+    pointer-events: none;
+  }
+  .slider__slide:focus-visible {
+    outline-offset: 6px;
+  }
+
+  :global(.js) .slider__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-6);
+    margin-top: var(--s-3);
+  }
+  .slider__caption {
+    min-height: 3rem;
+  }
+  .slider__info {
+    display: grid;
+    gap: 0.15rem;
+    animation: info-in 500ms var(--ease-out);
+  }
+  .slider__info[hidden] {
+    display: none;
+  }
+  .slider__title {
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    transition: color var(--dur) var(--ease-out);
+  }
+  .slider__title:hover {
+    color: var(--purple-700);
+  }
+  .slider__cat {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--muted);
+  }
+  @keyframes info-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  .slider__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .slider__btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--ink);
+    transition:
+      background-color var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+  .slider__btn:hover {
+    background: var(--purple-900);
+    border-color: var(--purple-900);
+    color: var(--white);
+  }
+  .slider__btn :global(svg),
+  .slider__btn svg {
+    width: 20px;
+    height: 20px;
+  }
+  .slider__play svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .slider__icon-play {
+    display: none;
+  }
+  .slider.is-paused-user .slider__icon-play {
+    display: block;
+  }
+  .slider.is-paused-user .slider__icon-pause {
+    display: none;
+  }
+
+  .slider__dots {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .slider__dot {
+    position: relative;
+    width: 18px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .slider__dot::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--r-pill);
+    background: var(--line-strong);
+    transform: translate(-50%, -50%);
+    transition:
+      width var(--dur) var(--ease-out),
+      background-color var(--dur) var(--ease-out);
+  }
+  .slider__dot:hover::before {
+    background: var(--purple-300);
+  }
+  .slider__dot[aria-current='true'] {
+    width: 30px;
+  }
+  .slider__dot[aria-current='true']::before {
+    width: 22px;
+    background: var(--purple-700);
+  }
+
+  @media (max-width: 760px) {
+    .slider {
+      --h: 66vw;
+    }
+    .slider__dots {
+      display: none;
+    }
+    :global(.js) .slider__bar {
+      flex-wrap: nowrap;
+    }
+  }
+</style>
+
+<script>
+  let cleanup: (() => void) | undefined;
+
+  function initSlider() {
+    cleanup?.();
+    const root = document.querySelector<HTMLElement>('[data-slider]');
+    if (!root) return;
+
+    const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+    const slides = [...root.querySelectorAll<HTMLAnchorElement>('[data-slide]')];
+    const infos = [...root.querySelectorAll<HTMLElement>('[data-info]')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    const n = slides.length;
+    const interval = Number(root.dataset.interval) || 1500;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let active = Number(root.dataset.start) || 0;
+    let timer: number | undefined;
+    let userPaused = reduced; // reduced motion: no autoplay
+    let hoverPaused = false;
+
+    // Scale and opacity by distance from the active slide.
+    const SCALE = [1, 0.8, 0.64, 0.52];
+    const OPACITY = [1, 0.92, 0.6, 0];
+
+    const layout = () => {
+      // Stage height is var(--h) + 3.5rem (see CSS); custom properties don't resolve in JS.
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const h = stage.clientHeight - 3.5 * rem;
+      const gap = Math.min(1.75 * rem, Math.max(0.9 * rem, window.innerWidth * 0.02));
+      // Cap width so wide banners never overpower the centre slide.
+      const maxW = Math.min(stage.clientWidth * 0.78, h * 1.4);
+
+      // Base (unscaled) size for each slide; very wide artwork is capped.
+      const size = slides.map((s) => {
+        const r = Number(s.dataset.ratio) || 1;
+        const sh = Math.min(h, maxW / r);
+        return { w: sh * r, h: sh };
+      });
+      const dist = (i: number) => {
+        let d = (i - active) % n;
+        if (d > n / 2) d -= n;
+        if (d < -n / 2) d += n;
+        return d;
+      };
+
+      const x = new Array<number>(n).fill(0);
+      const visW = (i: number) => size[i].w * (SCALE[Math.min(Math.abs(dist(i)), 3)] ?? 0.5);
+      // Walk outwards from the active slide, placing neighbours edge to edge.
+      for (const dir of [1, -1]) {
+        let edge = visW(active) / 2;
+        for (let k = 1; k <= 3; k++) {
+          const i = (active + dir * k + n * 4) % n;
+          const w = visW(i);
+          x[i] = dir * (edge + gap + w / 2);
+          edge += gap + w;
+        }
+      }
+
+      slides.forEach((s, i) => {
+        const d = dist(i);
+        const a = Math.abs(d);
+        const far = a > 3;
+        s.style.setProperty('--w', `${size[i].w}px`);
+        s.style.setProperty('--sh', `${size[i].h}px`);
+        s.style.setProperty('--x', `${far ? Math.sign(d) * stage.clientWidth : x[i]}px`);
+        s.style.setProperty('--s', String(SCALE[Math.min(a, 3)]));
+        s.style.setProperty('--o', String(OPACITY[Math.min(a, 3)]));
+        s.style.setProperty('--z', String(10 - a));
+        // Slides wrapping round the back jump without animating.
+        const wasFar = s.dataset.far === '1';
+        s.style.transition = far || wasFar ? 'none' : '';
+        s.dataset.far = far ? '1' : '0';
+        s.toggleAttribute('data-active', d === 0);
+        const hidden = a > 2;
+        s.setAttribute('aria-hidden', String(hidden));
+        s.tabIndex = d === 0 ? 0 : -1;
+      });
+      infos.forEach((el, i) => (el.hidden = i !== active));
+      dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === active)));
+    };
+
+    const go = (i: number) => {
+      active = (i + n) % n;
+      layout();
+    };
+
+    const stop = () => window.clearInterval(timer);
+    const play = () => {
+      stop();
+      if (userPaused || hoverPaused || document.hidden) return;
+      timer = window.setInterval(() => go(active + 1), interval);
+    };
+    const restart = () => play();
+
+    const setUserPaused = (p: boolean) => {
+      userPaused = p;
+      root.classList.toggle('is-paused-user', p);
+      playBtn.setAttribute('aria-label', p ? 'Play slideshow' : 'Pause slideshow');
+      play();
+    };
+
+    const ac = new AbortController();
+    const { signal } = ac;
+
+    root.querySelector('[data-prev]')!.addEventListener('click', () => (go(active - 1), restart()), { signal });
+    root.querySelector('[data-next]')!.addEventListener('click', () => (go(active + 1), restart()), { signal });
+    dots.forEach((dot, i) => dot.addEventListener('click', () => (go(i), restart()), { signal }));
+    playBtn.addEventListener('click', () => setUserPaused(!userPaused), { signal });
+
+    // Clicking a side slide brings it to the centre instead of navigating.
+    slides.forEach((s, i) =>
+      s.addEventListener(
+        'click',
+        (e) => {
+          if (dragged || i !== active) {
+            e.preventDefault();
+            if (!dragged) (go(i), restart());
+          }
+        },
+        { signal },
+      ),
+    );
+
+    root.addEventListener('mouseenter', () => ((hoverPaused = true), stop()), { signal });
+    root.addEventListener('mouseleave', () => ((hoverPaused = false), play()), { signal });
+    root.addEventListener('focusin', () => ((hoverPaused = true), stop()), { signal });
+    root.addEventListener('focusout', (e) => {
+      if (!root.contains(e.relatedTarget as Node)) (hoverPaused = false), play();
+    }, { signal });
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') (go(active + 1), restart());
+      if (e.key === 'ArrowLeft') (go(active - 1), restart());
+    }, { signal });
+    document.addEventListener('visibilitychange', play, { signal });
+
+    // Swipe / drag.
+    let x0: number | null = null;
+    let dragged = false;
+    stage.addEventListener('pointerdown', (e) => {
+      x0 = e.clientX;
+      dragged = false;
+    }, { signal });
+    stage.addEventListener('pointermove', (e) => {
+      if (x0 !== null && Math.abs(e.clientX - x0) > 8) dragged = true;
+    }, { signal });
+    stage.addEventListener('pointerup', (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      if (Math.abs(dx) > 40) (go(active + (dx < 0 ? 1 : -1)), restart());
+      x0 = null;
+      setTimeout(() => (dragged = false), 0);
+    }, { signal });
+
+    let raf = 0;
+    window.addEventListener('resize', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(layout);
+    }, { signal });
+
+    // Initial placement without animation, then enable transitions.
+    slides.forEach((s) => (s.style.transition = 'none'));
+    layout();
+    requestAnimationFrame(() => requestAnimationFrame(() => slides.forEach((s) => (s.style.transition = ''))));
+    root.classList.toggle('is-paused-user', userPaused);
+    if (userPaused) playBtn.setAttribute('aria-label', 'Play slideshow');
+    play();
+
+    cleanup = () => {
+      stop();
+      ac.abort();
+    };
+  }
+
+  document.addEventListener('astro:page-load', initSlider);
+  document.addEventListener('astro:before-swap', () => cleanup?.());
+</script>
