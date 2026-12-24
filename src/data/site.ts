@@ -19,7 +19,7 @@ export const site = {
   tagline: 'Branding & Publishing',
   positioning: 'A creative branding and publishing company turning ideas into impactful visual identities and branded experiences.',
   description:
-    'New Zion Branding & Publishing is a creative branding, graphic design, printing and publishing company. From flyers and banners to T-shirt and cap branding, DTF and flex printing, we turn ideas into impactful visual identities.',
+    'New Zion Branding & Publishing is a professional printing, branding and publishing company. From logos, flyers and banners to books, branded shirts, signage and DTF printing, we help businesses, schools, churches and organisations stand out with quality design and excellent finishing.',
 
   /** Public URL of the site, e.g. 'https://www.newzion.com'. Enables canonical URLs and the sitemap. */
   url: import.meta.env.SITE_URL ?? '',

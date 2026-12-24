@@ -24,7 +24,7 @@ const values = [
 ---
 <Base
   title="About us"
-  description="New Zion Branding & Publishing is a creative branding, graphic design, printing and publishing company helping businesses, organisations, churches and individuals communicate their identity."
+  description="New Zion Branding & Publishing is a printing, branding and publishing company helping businesses, schools, churches, NGOs, government offices and individuals stand out with quality design, sharp prints and excellent finishing."
 >
   <section class="page-hero">
     <div class="container">
@@ -57,6 +57,13 @@ const values = [
           We combine creativity, design expertise, visual communication and print production to transform ideas into
           meaningful visual experiences. From promotional materials and corporate identity to customised merchandise
           and large-format printing, we help clients bring their brands, messages and ideas to life.
+        </p>
+        <p>
+          Businesses, schools, churches, NGOs, government offices, event organisers and personal brands come to us
+          for neat, durable and attractive results, from business cards and banners to books, calendars, branded
+          shirts, signage, corporate profiles, invitation cards and packaging. We bring together creative,
+          ICT-driven design, modern printing methods and attentive customer service, and we handle every job with
+          care, because your brand image matters.
         </p>
         <p>
           That makes us more than a graphic design business. We take an idea from its first design, through visual
@@ -94,6 +101,10 @@ const values = [
       <blockquote class="philosophy__quote" data-reveal>
         <p>Branding goes beyond putting a logo on a product. It is about creating a visual identity that communicates purpose, professionalism and personality.</p>
       </blockquote>
+      <p class="philosophy__promise" data-reveal>
+        <span class="philosophy__promise-label">Our promise</span>
+        We give you the quality you want, the way you want it.
+      </p>
     </div>
   </section>
 
@@ -145,7 +156,10 @@ const values = [
     </div>
   </section>
 
-  <ContactCta title="Let’s make something people notice." />
+  <ContactCta
+    title="Let’s make something people notice."
+    text="Your brand deserves quality. Your message deserves visibility. Your business deserves New Zion."
+  />
 </Base>
 
 <style>
@@ -266,6 +280,22 @@ const values = [
     line-height: 1.12;
     letter-spacing: var(--tracking-display);
     font-weight: 700;
+  }
+  .philosophy__promise {
+    display: grid;
+    gap: var(--s-2);
+    margin-top: var(--s-6);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    color: var(--color-brand-secondary);
+  }
+  .philosophy__promise-label {
+    font-size: var(--fs-xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
   }
   .philosophy__quote p::before {
     content: '“';
