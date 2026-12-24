@@ -1,10 +1,12 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { nav } from '../data/site';
+import { nav, site, telHref } from '../data/site';
 
 const path = Astro.url.pathname;
 const isActive = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+const menuItems = [{ label: 'Home', href: '/' }, ...nav];
+const { phones, email, address } = site.contact;
 ---
 <header class="header" data-header>
   <div class="header__inner container">
@@ -27,6 +29,7 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
     <div class="header__actions">
       <a href="/contact/" class="btn btn--sm header__cta">Start a project</a>
       <button class="header__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+        <span class="header__toggle-text" aria-hidden="true" data-menu-text>Menu</span>
         <span class="sr-only" data-menu-label>Open menu</span>
         <span class="header__burger" aria-hidden="true"><span></span><span></span></span>
       </button>
@@ -35,20 +38,54 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
 
   <div class="mobile-menu" id="mobile-menu" data-menu hidden>
     <nav aria-label="Mobile">
-      <ul>
-        <li><a href="/" class="mobile-menu__link" aria-current={path === '/' ? 'page' : undefined}>Home</a></li>
-        {nav.map((item, i) => (
-          <li style={`--i:${i + 1}`}>
-            <a href={item.href} class="mobile-menu__link" aria-current={isActive(item.href) ? 'page' : undefined}>
-              {item.label}
-            </a>
-          </li>
-        ))}
+      <ul class="mobile-menu__list">
+        {menuItems.map((item, i) => {
+          const current = item.href === '/' ? path === '/' : isActive(item.href);
+          return (
+            <li style={`--i:${i}`}>
+              <a href={item.href} class="mobile-menu__link" aria-current={current ? 'page' : undefined}>
+                <span class="mobile-menu__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="mobile-menu__label">{item.label}</span>
+                {current && <span class="mobile-menu__here">You’re here</span>}
+                <Icon name="arrow-right" class="mobile-menu__arrow" />
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </nav>
-    <a href="/contact/" class="btn btn--lg mobile-menu__cta">
-      Start a project <Icon name="arrow-right" class="btn__icon" />
-    </a>
+
+    <div class="mobile-menu__foot" style={`--i:${menuItems.length}`}>
+      {(phones.length > 0 || email || address) && (
+        <div class="mobile-menu__contact">
+          <p class="mobile-menu__eyebrow">Get in touch</p>
+          <ul>
+            {phones.map((phone) => (
+              <li>
+                <a href={telHref(phone)} class="mobile-menu__line">
+                  <Icon name="phone" /> <span>{phone}</span>
+                </a>
+              </li>
+            ))}
+            {email && (
+              <li>
+                <a href={`mailto:${email}`} class="mobile-menu__line">
+                  <Icon name="mail" /> <span>{email}</span>
+                </a>
+              </li>
+            )}
+            {address && (
+              <li class="mobile-menu__line mobile-menu__line--plain">
+                <Icon name="pin" /> <span>{address}</span>
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
+      <a href="/contact/" class="btn btn--lg mobile-menu__cta">
+        Start a project <Icon name="arrow-right" class="btn__icon" />
+      </a>
+    </div>
   </div>
 </header>
 
@@ -70,8 +107,13 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
     -webkit-backdrop-filter: saturate(180%) blur(16px);
     box-shadow: 0 1px 0 var(--line);
   }
+  /* No blur while open: backdrop-filter would make the header the containing
+     block of the fixed menu panel and collapse it to the header's height. */
   .header.is-open {
     background: var(--white);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
   }
   .header__inner {
     height: 100%;
@@ -131,8 +173,8 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
 
   .header__toggle {
     display: none;
-    width: 44px;
     height: 44px;
+    color: var(--color-text-primary);
     border: 1px solid var(--color-border-control);
     border-radius: var(--r-pill);
     background: var(--white);
@@ -169,51 +211,155 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
     transform: rotate(-45deg);
   }
 
-  /* Mobile menu */
+  /* ---------- Mobile menu ---------- */
+  .header__toggle-text {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
   .mobile-menu {
     position: fixed;
-    inset: var(--header-h) 0 0 0;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    height: calc(100vh - var(--header-h));
+    height: calc(100dvh - var(--header-h));
     z-index: 49;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    padding: var(--s-6) var(--gutter) calc(var(--s-6) + env(safe-area-inset-bottom));
+    gap: var(--s-6);
+    padding: var(--s-4) var(--gutter) calc(var(--s-5) + env(safe-area-inset-bottom));
     background: var(--white);
+    border-top: 1px solid var(--color-border);
     overflow-y: auto;
+    overscroll-behavior: contain;
+    animation: menu-fade 260ms var(--ease-out);
   }
   .mobile-menu[hidden] {
     display: none;
   }
-  .mobile-menu ul {
-    display: grid;
-    gap: var(--s-1);
-  }
-  .mobile-menu li {
+  .mobile-menu__list li,
+  .mobile-menu__foot {
     opacity: 0;
-    transform: translateY(12px);
-    animation: menu-in 520ms var(--ease-out) forwards;
-    animation-delay: calc(var(--i, 0) * 45ms + 40ms);
+    transform: translateY(10px);
+    animation: menu-in 480ms var(--ease-out) forwards;
+    animation-delay: calc(var(--i, 0) * 40ms + 40ms);
+  }
+  .mobile-menu__list li {
+    border-bottom: 1px solid var(--color-border);
   }
   .mobile-menu__link {
-    display: block;
-    padding: 0.55rem 0;
-    font-size: clamp(2rem, 9vw, 2.75rem);
-    font-weight: 700;
-    letter-spacing: var(--tracking-display);
-    line-height: 1.15;
-    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    min-height: 64px;
+    padding: 0.6rem 0.25rem;
+    color: var(--color-text-primary);
+    border-radius: var(--r-sm);
+    transition: color var(--dur-fast) var(--ease-out);
   }
+  .mobile-menu__num {
+    width: 1.75rem;
+    flex: none;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--color-accent-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .mobile-menu__label {
+    font-size: clamp(1.625rem, 7vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.1;
+  }
+  .mobile-menu__here {
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--r-pill);
+    background: var(--color-surface-muted);
+    color: var(--color-brand-secondary);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .mobile-menu :global(.mobile-menu__arrow) {
+    width: 20px;
+    height: 20px;
+    margin-left: auto;
+    flex: none;
+    color: var(--color-text-muted);
+    transition: transform var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+  }
+  .mobile-menu__link:hover,
+  .mobile-menu__link:active,
   .mobile-menu__link[aria-current='page'] {
-    color: var(--purple-700);
+    color: var(--color-brand-secondary);
+  }
+  .mobile-menu__link:hover :global(.mobile-menu__arrow),
+  .mobile-menu__link:active :global(.mobile-menu__arrow) {
+    color: var(--color-brand-secondary);
+    transform: translateX(4px);
+  }
+
+  .mobile-menu__foot {
+    display: grid;
+    gap: var(--s-5);
+    margin-top: auto;
+  }
+  .mobile-menu__eyebrow {
+    margin-bottom: var(--s-2);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .mobile-menu__contact ul {
+    display: grid;
+  }
+  .mobile-menu__line {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 44px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+  a.mobile-menu__line:hover {
+    color: var(--color-brand-secondary);
+  }
+  .mobile-menu__line--plain {
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+  .mobile-menu__line :global(svg) {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--color-brand-secondary);
   }
   .mobile-menu__cta {
     width: 100%;
-    margin-top: var(--s-7);
   }
   @keyframes menu-in {
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+  @keyframes menu-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Short landscape phones: tighter rows so contact details stay reachable */
+  @media (max-height: 560px) {
+    .mobile-menu__link {
+      min-height: 48px;
+    }
+    .mobile-menu__label {
+      font-size: 1.375rem;
     }
   }
 
@@ -223,7 +369,11 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
       display: none;
     }
     .header__toggle {
-      display: grid;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      width: auto;
+      padding: 0 0.95rem 0 1.05rem;
     }
   }
 </style>
@@ -240,6 +390,7 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
     const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]');
     const menu = header.querySelector<HTMLElement>('[data-menu]');
     const label = header.querySelector<HTMLElement>('[data-menu-label]');
+    const text = header.querySelector<HTMLElement>('[data-menu-text]');
 
     const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
     onScroll();
@@ -252,6 +403,7 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
       menu.hidden = !open;
       document.documentElement.style.overflow = open ? 'hidden' : '';
       if (label) label.textContent = open ? 'Close menu' : 'Open menu';
+      if (text) text.textContent = open ? 'Close' : 'Menu';
       if (open) menu.querySelector<HTMLElement>('a')?.focus();
     };
 

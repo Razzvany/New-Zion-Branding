@@ -423,6 +423,9 @@ const serviceThumb = (slug?: string) => (slug ? getProject(slug)?.cover : undefi
     }
   }
   @media (max-width: 760px) {
+    .selected {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .selected :global(.card) {
       grid-column: 1 / -1 !important;
       margin-top: 0 !important;
@@ -436,6 +439,26 @@ const serviceThumb = (slug?: string) => (slug ? getProject(slug)?.cover : undefi
     }
     .clients__inner {
       justify-content: flex-start;
+    }
+    .caps__row {
+      padding-inline: var(--s-2);
+    }
+  }
+  @media (max-width: 480px) {
+    .hero__actions {
+      display: grid;
+      width: 100%;
+      max-width: 360px;
+    }
+    .hero__pill {
+      font-size: 0.75rem;
+    }
+    .clients__list li {
+      font-size: var(--fs-base);
+    }
+    .aud__list li {
+      padding: 0.65rem 1.05rem;
+      font-size: var(--fs-base);
     }
   }
 </style>

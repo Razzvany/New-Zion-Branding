@@ -451,6 +451,10 @@ const gallery = project.images.map((img, i) => {
   }
 
   @media (max-width: 760px) {
+    .meta {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s-4);
+    }
     .story {
       grid-template-columns: 1fr;
       gap: var(--s-4);

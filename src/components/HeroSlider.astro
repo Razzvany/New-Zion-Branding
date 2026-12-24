@@ -315,6 +315,23 @@ const total = projects.length;
     :global(.js) .slider__bar {
       flex-wrap: nowrap;
     }
+    .slider__caption {
+      min-width: 0;
+      flex: 1;
+    }
+    .slider__info {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .slider__title {
+      display: block;
+      font-size: var(--fs-base);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .slider__controls {
+      flex: none;
+    }
   }
 </style>
 
