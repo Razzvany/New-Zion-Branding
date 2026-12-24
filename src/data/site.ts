@@ -25,7 +25,7 @@ export const site = {
   url: import.meta.env.SITE_URL ?? '',
 
   contact: {
-    email: '', // e.g. 'hello@newzion.com'
+    email: 'ghajigab@gmail.com',
     phones: ['0816 696 6366', '0705 155 4529'],
     whatsapp: '', // international digits only, e.g. '2348000000000'
     address: 'Beside NIPOST Office, Jalingo, Taraba State',
@@ -39,7 +39,7 @@ export const site = {
    * When empty, the enquiry form opens the visitor's email app with the
    * message pre-filled and addressed to `contact.email`.
    */
-  formEndpoint: '',
+  formEndpoint: 'https://formspree.io/f/xjyrpdyo',
 };
 
 export const nav = [
