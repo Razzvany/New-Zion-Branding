@@ -136,9 +136,19 @@ const steps = [
               </label>
             </div>
           </fieldset>
+          <div class="form__row">
+            <div class="field">
+              <label for="f-quantity">Quantity <span class="hint">(for prints & merch)</span></label>
+              <input class="input" id="f-quantity" name="quantity" type="text" inputmode="numeric" placeholder="e.g. 50 T-shirts" />
+            </div>
+            <div class="field">
+              <label for="f-date">Needed by <span class="hint">(optional)</span></label>
+              <input class="input" id="f-date" name="needed_by" type="date" />
+            </div>
+          </div>
           <div class="field">
             <label for="f-message">Tell us about your project</label>
-            <textarea class="textarea" id="f-message" name="message" required minlength="10" placeholder="What are you promoting, who is it for, and when do you need it?"></textarea>
+            <textarea class="textarea" id="f-message" name="message" required minlength="10" placeholder="What are you promoting, who is it for, and any sizes, colours or details we should know?"></textarea>
           </div>
           <button type="submit" class="btn btn--lg form__submit">
             <span data-submit-label>Send enquiry</span> <Icon name="arrow-right" class="btn__icon" />
@@ -444,6 +454,8 @@ const steps = [
           `Email: ${data.get('email')}`,
           data.get('phone') ? `Phone: ${data.get('phone')}` : '',
           data.get('company') ? `Business / event: ${data.get('company')}` : '',
+          data.get('quantity') ? `Quantity: ${data.get('quantity')}` : '',
+          data.get('needed_by') ? `Needed by: ${data.get('needed_by')}` : '',
           `Services: ${picked}`,
           '',
           String(data.get('message')),
