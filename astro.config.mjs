@@ -2,14 +2,14 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Set SITE_URL (e.g. https://www.newzion.com) when building for production
-// to enable canonical URLs and sitemap.xml.
-const site = process.env.SITE_URL || undefined;
+// The public address, used for canonical URLs and the sitemap. If the site moves to its own
+// domain, set SITE_URL (e.g. https://www.newzion.com) and update public/robots.txt.
+const site = process.env.SITE_URL || 'https://new-zion-branding.vercel.app';
 
 export default defineConfig({
   site,
   trailingSlash: 'always',
-  integrations: site ? [sitemap()] : [],
+  integrations: [sitemap()],
   image: {
     responsiveStyles: false,
   },
@@ -19,7 +19,7 @@ export default defineConfig({
   },
   vite: {
     define: {
-      'import.meta.env.SITE_URL': JSON.stringify(site ?? ''),
+      'import.meta.env.SITE_URL': JSON.stringify(site),
     },
   },
 });

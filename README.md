@@ -11,7 +11,8 @@ npm run build     # static site in dist/
 npm run preview   # serve the built site
 ```
 
-For production, build with your domain so canonical URLs and `sitemap.xml` are generated:
+Canonical URLs and the sitemap use `https://new-zion-branding.vercel.app`. If the site moves to its own domain, build
+with that address and update the `Sitemap` line in `public/robots.txt`:
 
 ```bash
 SITE_URL=https://www.your-domain.com npm run build
@@ -22,8 +23,7 @@ SITE_URL=https://www.your-domain.com npm run build
 ### Vercel
 
 The repo includes `vercel.json` (build settings, trailing-slash URLs, long-term caching for `/_astro/` assets).
-Import the GitHub repo at vercel.com/new and add the environment variable `SITE_URL` set to the site's live
-address (e.g. `https://new-zion-branding.vercel.app`). Every push to `main` then redeploys automatically.
+Import the GitHub repo at vercel.com/new. On its own domain, also set the environment variable `SITE_URL` to that address. Every push to `main` then redeploys automatically.
 
 ## Before launch — fill these in
 
