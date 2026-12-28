@@ -2,6 +2,7 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
+import Analytics from '@vercel/analytics/astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
@@ -72,6 +73,7 @@ const orgSchema = {
       <slot />
     </main>
     <Footer />
+    <Analytics />
 
     <script>
       // Scroll reveals — progressive enhancement; content is visible without JS.
